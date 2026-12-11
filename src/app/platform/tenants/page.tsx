@@ -99,6 +99,7 @@ export default async function PlatformTenantsPage({
           pt('tenants.col.volunteers', lang),
           pt('tenants.col.whatsapp', lang),
           pt('tenants.col.status', lang),
+          pt('tenants.col.plan', lang),
         ]}
       >
         {rows.map((r) => (
@@ -122,6 +123,14 @@ export default async function PlatformTenantsPage({
             </td>
             <td className={td}>
               <StatusBadge status={r.status} lang={lang} />
+            </td>
+            <td className={td}>
+              <span className="font-semibold text-ink">{(r.plan_code ?? 'free').toUpperCase()}</span>
+              <span className="block text-[11px] text-muted">
+                {pt(`billing.status.${r.sub_status ?? 'free'}`, lang)}
+                {r.sub_provider && r.sub_provider !== 'none' ? ` · ${pt(`billing.provider.${r.sub_provider}`, lang)}` : ''}
+                {r.period_end && r.sub_status !== 'complimentary' ? ` · ${pdate(r.period_end, lang)}` : ''}
+              </span>
             </td>
           </tr>
         ))}

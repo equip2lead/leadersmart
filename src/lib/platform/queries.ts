@@ -90,6 +90,11 @@ export type TenantSummary = {
   whatsapp_enabled: boolean;
   whatsapp_configured: boolean;
   last_activity: string | null;
+  plan_code: 'free' | 'standard' | 'pro' | null;
+  sub_status: 'active' | 'past_due' | 'canceled' | 'complimentary' | 'free' | null;
+  sub_cycle: 'month' | 'year' | null;
+  sub_provider: 'stripe' | 'pawapay' | 'none' | null;
+  period_end: string | null;
 };
 
 export type TenantFilters = {

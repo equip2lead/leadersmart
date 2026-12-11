@@ -17,6 +17,7 @@ export async function GET(request: NextRequest) {
   const header = [
     'name', 'type', 'country', 'city', 'owner_email', 'created_at', 'last_activity',
     'users', 'volunteers', 'whatsapp_enabled', 'status',
+    'plan', 'billing_status', 'cycle', 'provider', 'period_end',
   ];
   const lines = [header.join(',')];
   for (const r of rows) {
@@ -24,6 +25,7 @@ export async function GET(request: NextRequest) {
       [
         r.name, r.organization_type, r.country, r.city, r.owner_email, r.created_at,
         r.last_activity, r.users_count, r.volunteers_count, r.whatsapp_enabled, r.status,
+        r.plan_code, r.sub_status, r.sub_cycle, r.sub_provider, r.period_end,
       ]
         .map(csvField)
         .join(','),

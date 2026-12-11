@@ -8,6 +8,7 @@ import { countryName } from '@/lib/platform/format';
 import { t } from '@/lib/i18n';
 import { Section, StatusBadge, Table, TypeBadge, td } from '../../_components/ui';
 import { TenantActions } from './_actions';
+import { TenantBillingActions } from './_billing';
 
 export const dynamic = 'force-dynamic';
 
@@ -111,6 +112,25 @@ export default async function PlatformTenantPage({ params }: { params: Promise<{
               name={tenant.name}
               suspended={tenant.status === 'suspended'}
             />
+          )}
+        </Section>
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <Section title={pt('billing.section', lang)} className="lg:col-span-2">
+          <dl className="space-y-2 text-sm">
+            <Row label={pt('billing.plan', lang)} value={(tenant.plan_code ?? 'free').toUpperCase()} />
+            <Row label={pt('billing.status', lang)} value={pt(`billing.status.${tenant.sub_status ?? 'free'}`, lang)} />
+            <Row label={pt('billing.cycle', lang)} value={tenant.sub_cycle ? pt(`billing.cycle.${tenant.sub_cycle}`, lang) : pt('common.none', lang)} />
+            <Row label={pt('billing.provider', lang)} value={pt(`billing.provider.${tenant.sub_provider ?? 'none'}`, lang)} />
+            <Row label={pt('billing.period_end', lang)} value={tenant.sub_status === 'complimentary' ? pt('billing.forever', lang) : pdate(tenant.period_end, lang)} />
+          </dl>
+        </Section>
+        <Section title={pt('billing.overrides', lang)}>
+          {me.role === 'owner' ? (
+            <TenantBillingActions lang={lang} tenantId={tenant.id} name={tenant.name} />
+          ) : (
+            <p className="text-xs text-muted">{pt('billing.owner_only', lang)}</p>
           )}
         </Section>
       </div>

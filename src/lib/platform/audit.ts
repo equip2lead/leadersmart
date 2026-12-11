@@ -22,7 +22,11 @@ export type PlatformAction =
   | 'platform_admin.change_role'
   | 'platform_admin.remove'
   | 'contact.mark_handled'
-  | 'contact.mark_unhandled';
+  | 'contact.mark_unhandled'
+  | 'billing.set_complimentary'
+  | 'billing.change_plan'
+  | 'billing.extend_period'
+  | 'plan.update';
 
 export const PLATFORM_ACTIONS: readonly PlatformAction[] = [
   'tenant.suspend',
@@ -36,9 +40,13 @@ export const PLATFORM_ACTIONS: readonly PlatformAction[] = [
   'platform_admin.remove',
   'contact.mark_handled',
   'contact.mark_unhandled',
+  'billing.set_complimentary',
+  'billing.change_plan',
+  'billing.extend_period',
+  'plan.update',
 ];
 
-export type PlatformTargetType = 'tenant' | 'user' | 'platform_admin' | 'contact_message';
+export type PlatformTargetType = 'tenant' | 'user' | 'platform_admin' | 'contact_message' | 'plan';
 
 export type PlatformAuditEntry = {
   action: PlatformAction;
