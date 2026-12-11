@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { Flame } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { homeForRole, isOwner } from '@/lib/roles';
+import { platformRoleFor } from '@/lib/platform/guard';
 import type { AppLanguage, UserRole } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -55,6 +56,14 @@ export default async function DashboardRouter() {
       redirect('/onboarding');
     }
     redirect(homeForRole(existing.role as UserRole));
+  }
+
+  // Platform admins (LeaderSmart staff) with no tenant of their own go to
+  // /platform. Without this they would fall into the recovery path below and
+  // be told their signup is missing a church name, or be provisioned a church
+  // they never asked for.
+  if (await platformRoleFor(user.id)) {
+    redirect('/platform');
   }
 
   // Recovery: auth user exists, no user row. Provision from metadata.

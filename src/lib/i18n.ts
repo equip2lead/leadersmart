@@ -6,6 +6,9 @@ import type { AppLanguage } from './types';
 type Dictionary = Record<string, string>;
 
 const en: Dictionary = {
+  // Tenant sidebar link shown only to LeaderSmart platform staff.
+  'nav.platformAdmin': 'Platform admin',
+
   // ─────────────────────────────────────────────────────────────
   // Marketing landing page (public homepage). Every string used
   // on / is in this block. Interpolation tokens use {name} syntax.
@@ -2170,6 +2173,8 @@ const en: Dictionary = {
 };
 
 const fr: Dictionary = {
+  'nav.platformAdmin': 'Admin plateforme',
+
   // ─────────────────────────────────────────────────────────────
   // Page marketing (accueil public). Français pastoral — jamais
   // traduit à la machine. Les jetons d\'interpolation utilisent

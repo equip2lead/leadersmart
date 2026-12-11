@@ -66,6 +66,13 @@ async function resolve(minRole: PlatformRole): Promise<PlatformAdmin | null> {
   return { userId: user.id, email: user.email, role };
 }
 
+/** For route handlers, which answer with their own 404 response. */
+export async function getPlatformAdminOrNull(
+  minRole: PlatformRole = 'support',
+): Promise<PlatformAdmin | null> {
+  return resolve(minRole);
+}
+
 /** For page loaders and layouts. Not allowed → 404. */
 export async function requirePlatformAdmin(
   minRole: PlatformRole = 'support',

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { platformRoleFor } from '@/lib/platform/guard';
 
 // OAuth and PKCE landing route. Exchanges the code for a session, then decides
 // where the person can actually go.
@@ -54,6 +55,11 @@ export async function GET(request: Request) {
 
   if (existingUser) {
     return NextResponse.redirect(`${origin}${next}`);
+  }
+
+  // A platform admin with no tenant is not a Google-first church signup.
+  if (await platformRoleFor(user.id)) {
+    return NextResponse.redirect(`${origin}/platform`);
   }
 
   const appMeta = (user.app_metadata ?? {}) as Record<string, unknown>;

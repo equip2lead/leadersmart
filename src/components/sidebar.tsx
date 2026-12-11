@@ -29,6 +29,7 @@ import {
   BarChart3,
   MessageSquareQuote,
   MessageSquare,
+  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -354,6 +355,7 @@ export function Sidebar({
   orgType,
   pendingReviews = 0,
   rotationEnabled = false,
+  showPlatformLink = false,
 }: {
   role: UserRole;
   userName: string;
@@ -365,6 +367,8 @@ export function Sidebar({
   /** Assignment responses awaiting this church's review. Counted by the
       shell, not here — the sidebar is a client component and cannot query. */
   pendingReviews?: number;
+  /** LeaderSmart staff only. Computed server-side by the shell. */
+  showPlatformLink?: boolean;
 }) {
   const pathname = usePathname();
   const showOwnerTools = isOwner(role);
@@ -433,6 +437,15 @@ export function Sidebar({
       </nav>
 
       <div className="border-t border-gray-100 p-3">
+        {showPlatformLink && (
+          <Link
+            href="/platform"
+            className="mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            {t('nav.platformAdmin', lang)}
+          </Link>
+        )}
         <form action="/auth/signout" method="POST">
           <button
             type="submit"

@@ -4,6 +4,7 @@ import { Wordmark } from './wordmark';
 import { canReviewAssignments } from '@/lib/roles';
 import { canUseRotation } from '@/lib/rotation';
 import { createClient } from '@/lib/supabase/server';
+import { platformRoleFor } from '@/lib/platform/guard';
 import type { Church, User } from '@/lib/types';
 
 /**
@@ -41,7 +42,12 @@ export async function AppShell({
   church: Church;
   children: React.ReactNode;
 }) {
-  const pendingReviews = await countPendingReviews(user);
+  const [pendingReviews, platformRole] = await Promise.all([
+    countPendingReviews(user),
+    // Only to decide whether to draw the "Platform admin" link. The link is
+    // not access control; /platform authorises itself.
+    platformRoleFor(user.id).catch(() => null),
+  ]);
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -53,6 +59,7 @@ export async function AppShell({
         orgType={church.organization_type}
         pendingReviews={pendingReviews}
         rotationEnabled={canUseRotation(church)}
+        showPlatformLink={!!platformRole}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-2 border-b border-gray-100 bg-white px-4 py-3">

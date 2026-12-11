@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { platformRoleFor } from '@/lib/platform/guard';
 import { langFor } from '@/lib/lang-cookie';
 import { AuthPageShell } from '@/components/auth-page-shell';
 import type { AppLanguage } from '@/lib/types';
@@ -31,6 +32,9 @@ export default async function WelcomePage() {
     .eq('id', user.id)
     .maybeSingle();
   if (existing) redirect('/dashboard');
+
+  // Platform staff without a tenant have nothing to name here.
+  if (await platformRoleFor(user.id)) redirect('/platform');
 
   // Invited users have a church already; bootstrap handles them without a
   // name, and /dashboard runs it.
