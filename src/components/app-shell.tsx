@@ -5,6 +5,9 @@ import { canReviewAssignments } from '@/lib/roles';
 import { canUseRotation } from '@/lib/rotation';
 import { createClient } from '@/lib/supabase/server';
 import { platformRoleFor } from '@/lib/platform/guard';
+import { getEntitlements } from '@/lib/billing/entitlements';
+import { FEATURES } from '@/lib/billing/plans';
+import { EntitlementsProvider } from './billing/entitlements-context';
 import type { Church, User } from '@/lib/types';
 
 /**
@@ -42,12 +45,14 @@ export async function AppShell({
   church: Church;
   children: React.ReactNode;
 }) {
-  const [pendingReviews, platformRole] = await Promise.all([
+  const [pendingReviews, platformRole, entitlements] = await Promise.all([
     countPendingReviews(user),
     // Only to decide whether to draw the "Platform admin" link. The link is
     // not access control; /platform authorises itself.
     platformRoleFor(user.id).catch(() => null),
+    getEntitlements(church.id),
   ]);
+  const lockedFeatures = FEATURES.filter((f) => !entitlements.features.includes(f));
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -60,6 +65,7 @@ export async function AppShell({
         pendingReviews={pendingReviews}
         rotationEnabled={canUseRotation(church)}
         showPlatformLink={!!platformRole}
+        lockedFeatures={lockedFeatures}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-2 border-b border-gray-100 bg-white px-4 py-3">
@@ -71,7 +77,9 @@ export async function AppShell({
             <LanguageToggle current={user.preferred_language} />
           </div>
         </header>
-        <main className="flex-1 overflow-x-hidden">{children}</main>
+        <main className="flex-1 overflow-x-hidden">
+          <EntitlementsProvider value={entitlements}>{children}</EntitlementsProvider>
+        </main>
       </div>
     </div>
   );

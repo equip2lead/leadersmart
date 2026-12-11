@@ -30,6 +30,7 @@ import {
   MessageSquareQuote,
   MessageSquare,
   ShieldCheck,
+  Lock,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -38,6 +39,22 @@ import { t } from '@/lib/i18n';
 import { canReviewAssignments, isAdmin, isLeader, isOwner } from '@/lib/roles';
 import { getVocab } from '@/lib/vocabulary';
 import type { AppLanguage, OrganizationType, UserRole } from '@/lib/types';
+import type { Feature } from '@/lib/billing/plans';
+
+// Sections that belong to a paid plan. A locked link still navigates — the
+// page shows the upgrade panel — but carries a padlock so nobody is surprised.
+const HREF_FEATURE: Array<[string, Feature]> = [
+  ['/admin/branches', 'branches'],
+  ['/admin/leaders', 'leader_development'],
+  ['/admin/whatsapp', 'whatsapp'],
+  ['/pastor/monthly-report', 'monthly_reports'],
+  ['/kids', 'childrens_ministry'],
+  ['/kiosk', 'childrens_ministry'],
+];
+function featureFor(href: string): Feature | null {
+  const hit = HREF_FEATURE.find(([p]) => href === p || href.startsWith(`${p}/`));
+  return hit ? hit[1] : null;
+}
 
 type NavItem = {
   href: string;
@@ -169,6 +186,10 @@ function adminSections(
     titleKey: 'nav.section.settings',
     items: [
       { href: '/settings', labelKey: 'nav.settings', icon: Settings },
+      // Owners reach Billing from Owner Tools; admin pastors may manage it too.
+      ...(role === 'admin_pastor'
+        ? [{ href: '/settings/billing', labelKey: 'nav.owner.billing', icon: CreditCard }]
+        : []),
       // Gated on REVIEW_ROLES to match the table's own SELECT policy
       // (has_admin_rights). Deliberately wider than the credentials in
       // Settings, which are owner-only: seeing whether a message landed is not
@@ -259,10 +280,12 @@ function NavList({
   items,
   pathname,
   lang,
+  locked = [],
 }: {
   items: NavItem[];
   pathname: string;
   lang: AppLanguage;
+  locked?: Feature[];
 }) {
   // A plain prefix test lights up every ancestor: on
   // /admin/leaders/submissions both "Leaders" and "Reviews" would match.
@@ -293,6 +316,15 @@ function NavList({
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
               {label}
+              {(() => {
+                const f = featureFor(item.href);
+                return f && locked.includes(f) ? (
+                  <Lock
+                    className="ml-auto h-3.5 w-3.5 text-gold-warm-700"
+                    aria-label={t('billing.locked.badge', lang)}
+                  />
+                ) : null;
+              })()}
               {item.badge != null && item.badge > 0 && (
                 <span
                   className="ml-auto rounded-full bg-gold-warm-100 px-1.5 py-0.5 text-[10px] font-bold text-gold-warm-700"
@@ -356,6 +388,7 @@ export function Sidebar({
   pendingReviews = 0,
   rotationEnabled = false,
   showPlatformLink = false,
+  lockedFeatures = [],
 }: {
   role: UserRole;
   userName: string;
@@ -369,6 +402,8 @@ export function Sidebar({
   pendingReviews?: number;
   /** LeaderSmart staff only. Computed server-side by the shell. */
   showPlatformLink?: boolean;
+  /** Plan features this church does not have (padlocks). */
+  lockedFeatures?: Feature[];
 }) {
   const pathname = usePathname();
   const showOwnerTools = isOwner(role);
@@ -405,13 +440,13 @@ export function Sidebar({
             {adminSections(orgType, lang, role, pendingReviews, rotationEnabled).map((section, i) => (
               <div key={section.titleKey}>
                 <SectionHeader title={t(section.titleKey, lang)} flush={i === 0} />
-                <NavList items={section.items} pathname={pathname} lang={lang} />
+                <NavList items={section.items} pathname={pathname} lang={lang} locked={lockedFeatures} />
               </div>
             ))}
             {showOwnerTools && (
               <div className="mt-6 border-t border-gray-100 pt-4">
                 <SectionHeader title={t('nav.owner.section', lang)} flush />
-                <NavList items={OWNER_TOOLS} pathname={pathname} lang={lang} />
+                <NavList items={OWNER_TOOLS} pathname={pathname} lang={lang} locked={lockedFeatures} />
               </div>
             )}
           </>
@@ -420,7 +455,7 @@ export function Sidebar({
             {LEADER_SECTIONS.map((section, i) => (
               <div key={section.titleKey}>
                 <SectionHeader title={t(section.titleKey, lang)} flush={i === 0} />
-                <NavList items={section.items} pathname={pathname} lang={lang} />
+                <NavList items={section.items} pathname={pathname} lang={lang} locked={lockedFeatures} />
               </div>
             ))}
           </>
@@ -429,7 +464,7 @@ export function Sidebar({
             {PASTOR_SECTIONS.map((section, i) => (
               <div key={section.titleKey}>
                 <SectionHeader title={t(section.titleKey, lang)} flush={i === 0} />
-                <NavList items={section.items} pathname={pathname} lang={lang} />
+                <NavList items={section.items} pathname={pathname} lang={lang} locked={lockedFeatures} />
               </div>
             ))}
           </>

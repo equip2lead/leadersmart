@@ -1,3 +1,5 @@
+import { canAccess } from '@/lib/billing/entitlements';
+import { LockedFeature } from '@/components/billing/locked-feature';
 import Link from 'next/link';
 import {
   Star,
@@ -104,7 +106,10 @@ export async function ChurchDashboard({
   church: Church;
 }) {
   const lang = user.preferred_language;
-  const leaderSummary = await fetchLeaderSummary(church.id);
+  const [leaderSummary, leadersLocked] = await Promise.all([
+    fetchLeaderSummary(church.id),
+    canAccess(church.id, 'leader_development').then((ok) => !ok),
+  ]);
   const upcomingEvents = await fetchUpcomingEvents(church.id);
   const supabase = await createClient();
 
@@ -308,7 +313,11 @@ export async function ChurchDashboard({
           )}
         </div>
         <div className="mt-4">
-          <LeadersPanelBody summary={leaderSummary} lang={lang} />
+          {leadersLocked ? (
+            <LockedFeature feature="leader_development" lang={lang} role={user.role} compact />
+          ) : (
+            <LeadersPanelBody summary={leaderSummary} lang={lang} />
+          )}
         </div>
       </section>
 

@@ -6,6 +6,7 @@ import { ADMIN_ROLES, OWNER_ROLES, isOwner } from '@/lib/roles';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient, hasAdminKey } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { withinLimit, ADMIN_LIMIT_ROLES } from '@/lib/billing/entitlements';
 import type { UserRole } from '@/lib/types';
 
 export type InviteResult =
@@ -62,6 +63,11 @@ export async function inviteUser(formData: FormData): Promise<InviteResult> {
     !isOwner(me.role)
   ) {
     return { ok: false, error: 'owner_only_role' };
+  }
+
+  // Plan limit on admins (owner + admin pastors).
+  if (role === 'admin_pastor' && !(await withinLimit(church.id, 'admins'))) {
+    return { ok: false, error: 'admin_limit' };
   }
 
   const admin = createAdminClient();
@@ -178,6 +184,10 @@ export async function changeUserRole(
   const fromRole = target.role as UserRole;
   if (!isAllowedTransition(fromRole, toRole)) {
     return { ok: false, error: 'invalid_transition' };
+  }
+  const isAdminRole = (r: string) => (ADMIN_LIMIT_ROLES as readonly string[]).includes(r);
+  if (isAdminRole(toRole) && !isAdminRole(fromRole) && target.is_active && !(await withinLimit(church.id, 'admins'))) {
+    return { ok: false, error: 'admin_limit' };
   }
 
   const { error } = await supabase
@@ -350,6 +360,12 @@ export async function reactivateUser(
     return { ok: false, error: 'not_found' };
   }
   if (target.is_active) return { ok: true };
+  if (
+    (ADMIN_LIMIT_ROLES as readonly string[]).includes(target.role as string) &&
+    !(await withinLimit(church.id, 'admins'))
+  ) {
+    return { ok: false, error: 'admin_limit' };
+  }
 
   const { error } = await supabase
     .from('users')

@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server';
 import { logAudit } from '@/lib/audit';
 import { PROGRESS_STATUSES } from '@/lib/types';
 import type { ProgressStatus, RequirementType } from '@/lib/types';
+import { canAccess } from '@/lib/billing/entitlements';
 
 export type ProgressResult = { ok: true } | { ok: false; error: string };
 
@@ -20,6 +21,10 @@ const REQUIREMENT_TABLES: Record<RequirementType, string> = {
 
 async function requireProgressAdmin() {
   const me = await getMe();
+  // Plan gate: the section is part of a paid plan (see lib/billing).
+  if (!(await canAccess(me.church.id, 'leader_development'))) {
+    return { me: null, error: 'plan_locked' as const };
+  }
   if (!ADMIN_ROLES.includes(me.user.role)) {
     return { me: null, error: 'not_admin' as const };
   }

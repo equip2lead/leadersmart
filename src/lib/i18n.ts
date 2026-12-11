@@ -9,6 +9,21 @@ const en: Dictionary = {
   // Tenant sidebar link shown only to LeaderSmart platform staff.
   'nav.platformAdmin': 'Platform admin',
 
+  // Billing: plan gates
+  "billing.feature.rotation": "Sunday rotation",
+  "billing.feature.events": "Events",
+  "billing.feature.leader_development": "Leader development & lessons",
+  "billing.feature.monthly_reports": "Monthly reports",
+  "billing.feature.childrens_ministry": "Children's ministry",
+  "billing.feature.whatsapp": "WhatsApp notifications",
+  "billing.feature.branches": "Branches & zones",
+  "billing.locked.body": "This is part of the {plan} plan. Your data is kept safe — upgrade to use it again.",
+  "billing.locked.upgrade": "Upgrade",
+  "billing.locked.badge": "Upgrade required",
+  "billing.locked.ask_owner": "Ask your church owner or admin pastor to upgrade the plan.",
+  "billing.limit.admins": "Your plan’s admin limit is reached. Upgrade in Settings → Billing to add more admins.",
+  "rotation.signup.err.church_full": "This church is not taking new sign-ups right now. Please contact the church directly.",
+
   // Contact form (/contact and the landing ContactDialog).
   "contact.title": "Contact us",
   "contact.subtitle": "Questions, support or partnership: send us a message and we will reply by email.",
@@ -2211,6 +2226,20 @@ const en: Dictionary = {
 
 const fr: Dictionary = {
   'nav.platformAdmin': 'Admin plateforme',
+
+  "billing.feature.rotation": "Rotation du dimanche",
+  "billing.feature.events": "Événements",
+  "billing.feature.leader_development": "Développement des leaders et leçons",
+  "billing.feature.monthly_reports": "Rapports mensuels",
+  "billing.feature.childrens_ministry": "Ministère des enfants",
+  "billing.feature.whatsapp": "Notifications WhatsApp",
+  "billing.feature.branches": "Branches et zones",
+  "billing.locked.body": "Cette fonctionnalité fait partie du forfait {plan}. Vos données sont conservées — passez à un forfait supérieur pour l’utiliser à nouveau.",
+  "billing.locked.upgrade": "Mettre à niveau",
+  "billing.locked.badge": "Mise à niveau requise",
+  "billing.locked.ask_owner": "Demandez au responsable de l’église ou au pasteur administrateur de mettre à niveau le forfait.",
+  "billing.limit.admins": "La limite d’administrateurs de votre forfait est atteinte. Passez à un forfait supérieur dans Paramètres → Facturation.",
+  "rotation.signup.err.church_full": "Cette église ne prend pas de nouvelles inscriptions pour le moment. Veuillez la contacter directement.",
 
   "contact.title": "Nous contacter",
   "contact.subtitle": "Questions, assistance ou partenariat : envoyez-nous un message, nous vous répondrons par e-mail.",

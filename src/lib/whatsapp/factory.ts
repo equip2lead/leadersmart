@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { createAdminClient, hasAdminKey } from '@/lib/supabase/admin';
+import { canAccess } from '@/lib/billing/entitlements';
 import { createWamatasProvider } from './wamatas';
 import type { WhatsAppProvider, WhatsAppProviderName } from './provider';
 
@@ -91,6 +92,10 @@ export async function getWhatsAppProvider(
   opts: { requireEnabled?: boolean } = {},
 ): Promise<WhatsAppProvider | null> {
   const requireEnabled = opts.requireEnabled ?? true;
+
+  // Plan gate. WhatsApp is a Pro feature; a church that drops below Pro
+  // keeps its saved credentials but nothing is sent.
+  if (!(await canAccess(churchId, 'whatsapp'))) return null;
 
   const row = await loadConfig(churchId);
   if (!row) return null;

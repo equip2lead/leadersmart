@@ -1,6 +1,7 @@
 'use server';
 
 import { createAdminClient } from '@/lib/supabase/admin';
+import { withinLimit } from '@/lib/billing/entitlements';
 import {
   churchBySlug,
   signupStations,
@@ -50,6 +51,9 @@ export async function submitRotationSignup(
   // submitted the page has already told the visitor which case they are in.
   if (!lookup.ok) return { ok: false, error: 'not_accepting' };
   const churchId = lookup.churchId;
+  // Plan limit on volunteers. The visitor is not the one who can upgrade, so
+  // they get a neutral "full" message; the church sees the limit in Billing.
+  if (!(await withinLimit(churchId, 'volunteers'))) return { ok: false, error: 'church_full' };
 
   const fullName = clean(input.fullName);
   if (!fullName) return { ok: false, error: 'name_required' };

@@ -11,6 +11,7 @@ import { getWhatsAppProvider } from '@/lib/whatsapp/factory';
 import { logWhatsAppSend } from '@/lib/whatsapp/log';
 import { looksLikePhone, normalisePhone } from '@/lib/whatsapp/provider';
 import type { WhatsAppProviderKey } from '@/lib/types';
+import { canAccess } from '@/lib/billing/entitlements';
 
 // Settings actions for WhatsApp.
 //
@@ -52,6 +53,7 @@ export async function saveWhatsAppConfig(input: {
 }): Promise<WhatsAppResult> {
   const { me, error } = await requireOwner();
   if (!me) return { ok: false, error };
+  if (!(await canAccess(me.church.id, 'whatsapp'))) return { ok: false, error: 'plan_locked' };
 
   const provider = input.provider as WhatsAppProviderKey;
   if (!PROVIDERS.includes(provider)) {
@@ -109,6 +111,8 @@ export async function saveWhatsAppConfig(input: {
 export async function setWhatsAppEnabled(enabled: boolean): Promise<WhatsAppResult> {
   const { me, error } = await requireOwner();
   if (!me) return { ok: false, error };
+  // Turning WhatsApp OFF is always allowed; turning it on needs the plan.
+  if (enabled && !(await canAccess(me.church.id, 'whatsapp'))) return { ok: false, error: 'plan_locked' };
 
   const supabase = await createClient();
   const { data: config } = await supabase
@@ -145,6 +149,7 @@ export async function setWhatsAppEnabled(enabled: boolean): Promise<WhatsAppResu
 export async function sendWhatsAppTest(phone: string): Promise<TestResult> {
   const { me, error } = await requireOwner();
   if (!me) return { ok: false, error };
+  if (!(await canAccess(me.church.id, 'whatsapp'))) return { ok: false, error: 'plan_locked' };
 
   const to = normalisePhone(phone);
   if (!looksLikePhone(to)) return { ok: false, error: 'invalid_phone' };

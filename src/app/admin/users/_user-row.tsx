@@ -426,6 +426,8 @@ function mapError(code: string, lang: AppLanguage): string {
       return t('userDetail.error.ownerLocked', lang);
     case 'invalid_transition':
       return t('userDetail.error.invalidTransition', lang);
+    case 'admin_limit':
+      return t('billing.limit.admins', lang);
     default:
       return code;
   }

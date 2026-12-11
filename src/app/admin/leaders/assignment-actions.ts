@@ -11,6 +11,7 @@ import {
   MAX_REVIEWER_COMMENT,
 } from '@/lib/assignment-limits';
 import type { AssignmentResponse } from '@/lib/types';
+import { canAccess } from '@/lib/billing/entitlements';
 
 // Server actions behind the lesson viewer and the mentor review dashboard.
 //
@@ -64,6 +65,9 @@ async function writeResponse(
   status: 'draft' | 'submitted',
 ): Promise<AssignmentResult> {
   const me = await getMe();
+  if (!(await canAccess(me.church.id, 'leader_development'))) {
+    return { ok: false, error: 'plan_locked' };
+  }
 
   const access = await resolveLessonAccess(me.user, leaderDevelopmentId, materialId);
   if (!access) return { ok: false, error: 'not_allowed' };
@@ -158,6 +162,9 @@ async function recordReview(
   const me = await getMe();
   if (!canReviewAssignments(me.user.role)) {
     return { ok: false, error: 'not_allowed' };
+  }
+  if (!(await canAccess(me.church.id, 'leader_development'))) {
+    return { ok: false, error: 'plan_locked' };
   }
 
   const comment = reviewerComment.trim();

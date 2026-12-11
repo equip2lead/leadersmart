@@ -8,6 +8,7 @@ import { logAudit } from '@/lib/audit';
 import { REPORT_SECTIONS, REPORT_SECTION_MAX } from '@/lib/types';
 import { eligibleMonths } from '@/lib/reports';
 import type { BranchReport } from '@/lib/types';
+import { canAccess } from '@/lib/billing/entitlements';
 
 export type ReportResult = { ok: true } | { ok: false; error: string };
 export type CreateResult =
@@ -27,6 +28,10 @@ export type ReportSections = {
 
 async function requireReportAdmin() {
   const me = await getMe();
+  // Plan gate: the section is part of a paid plan (see lib/billing).
+  if (!(await canAccess(me.church.id, 'branches'))) {
+    return { me: null, error: 'plan_locked' as const };
+  }
   if (!ADMIN_ROLES.includes(me.user.role)) {
     return { me: null, error: 'not_admin' as const };
   }

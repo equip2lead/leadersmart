@@ -5,6 +5,7 @@ import { getMe } from '@/lib/auth';
 import { ADMIN_ROLES, isOwner } from '@/lib/roles';
 import { createClient } from '@/lib/supabase/server';
 import { logAudit } from '@/lib/audit';
+import { canAccess } from '@/lib/billing/entitlements';
 
 export type ZoneResult = { ok: true } | { ok: false; error: string };
 
@@ -12,6 +13,10 @@ const MAX_NAME = 80;
 
 async function requireZoneAdmin() {
   const me = await getMe();
+  // Plan gate: the section is part of a paid plan (see lib/billing).
+  if (!(await canAccess(me.church.id, 'branches'))) {
+    return { me: null, error: 'plan_locked' as const };
+  }
   if (!ADMIN_ROLES.includes(me.user.role)) {
     return { me: null, error: 'not_admin' as const };
   }

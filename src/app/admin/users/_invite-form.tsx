@@ -155,6 +155,8 @@ export function InviteUserForm({
 
 function errorMessage(code: string, lang: AppLanguage): string {
   switch (code) {
+    case 'admin_limit':
+      return t('billing.limit.admins', lang);
     case 'missing_service_key':
       return t('invite.error.missingKey', lang);
     case 'invalid_email':

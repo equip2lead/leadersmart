@@ -11,6 +11,8 @@ import { ModulesForm } from './_modules-form';
 import { RotationOptIn } from './_rotation-optin';
 import { WhatsAppForm } from './_whatsapp-form';
 import { getWhatsAppConfigSummary } from '@/lib/whatsapp/factory';
+import { canAccess } from '@/lib/billing/entitlements';
+import { LockedFeature } from '@/components/billing/locked-feature';
 import { UserProfileForm } from './_user-form';
 import { PasswordForm } from './_password-form';
 
@@ -49,6 +51,7 @@ export default async function SettingsPage({
   // volunteer list, which is a narrower trust than "can administer". Available
   // to both org types: a ministry may want notifications too.
   const showWhatsApp = isOwner(user.role);
+  const whatsAppLocked = showWhatsApp && !(await canAccess(church.id, 'whatsapp'));
   const whatsAppSummary = showWhatsApp
     ? await getWhatsAppConfigSummary(church.id)
     : null;
@@ -116,11 +119,17 @@ export default async function SettingsPage({
             <h2 className="text-lg font-semibold text-ink">
               {t('settings.whatsapp.section_title', lang)}
             </h2>
-            <WhatsAppForm
-              lang={lang}
-              summary={whatsAppSummary}
-              defaultTestPhone={user.phone ?? ''}
-            />
+            {whatsAppLocked ? (
+              <div className="mt-4">
+                <LockedFeature feature="whatsapp" lang={lang} role={user.role} compact />
+              </div>
+            ) : (
+              <WhatsAppForm
+                lang={lang}
+                summary={whatsAppSummary}
+                defaultTestPhone={user.phone ?? ''}
+              />
+            )}
           </section>
         )}
 

@@ -1,3 +1,5 @@
+import { canAccess } from '@/lib/billing/entitlements';
+import { LockedFeature } from '@/components/billing/locked-feature';
 import Link from 'next/link';
 import { BarChart3, CalendarDays, Globe, Sparkles } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
@@ -86,7 +88,10 @@ export async function MinistryDashboard({
     .in('branch_id', visible.length ? visible.map((b) => b.id) : ['']);
   const zoneCounts = tallyByBranch(zoneRows ?? []);
 
-  const leaderSummary = await fetchLeaderSummary(church.id);
+  const [leaderSummary, leadersLocked] = await Promise.all([
+    fetchLeaderSummary(church.id),
+    canAccess(church.id, 'leader_development').then((ok) => !ok),
+  ]);
   const upcomingEvents = await fetchUpcomingEvents(church.id);
 
   // This month's report status per visible branch. A branch with no row
@@ -275,7 +280,11 @@ export async function MinistryDashboard({
             ) : null
           }
         >
-          <LeadersPanelBody summary={leaderSummary} lang={lang} />
+          {leadersLocked ? (
+            <LockedFeature feature="leader_development" lang={lang} role={user.role} compact />
+          ) : (
+            <LeadersPanelBody summary={leaderSummary} lang={lang} />
+          )}
         </Panel>
       </div>
     </div>

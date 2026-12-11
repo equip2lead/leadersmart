@@ -5,6 +5,7 @@ import { requireRole } from '@/lib/auth';
 import { PASTOR_PAGE_ACCESS, isAdmin } from '@/lib/roles';
 import { createClient } from '@/lib/supabase/server';
 import { logAudit } from '@/lib/audit';
+import { canAccess } from '@/lib/billing/entitlements';
 
 export type SaveResult =
   | { ok: true; id: string; savedAt: string }
@@ -30,6 +31,7 @@ export type SaveInput = {
 
 export async function saveMonthlyReport(input: SaveInput): Promise<SaveResult> {
   const { user, church } = await requireRole(PASTOR_PAGE_ACCESS);
+  if (!(await canAccess(church.id, 'monthly_reports'))) return { ok: false, error: 'plan_locked' };
   const supabase = await createClient();
 
   const { data: assignment } = await supabase
