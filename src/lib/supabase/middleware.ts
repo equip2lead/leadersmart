@@ -57,6 +57,9 @@ export async function updateSession(request: NextRequest) {
     '/auth',
     '/rotation',
     '/me',
+    // The contact form is the only support channel, for visitors and for
+    // members who cannot sign in.
+    '/contact',
   ];
   const isPublic = publicRoutes.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),

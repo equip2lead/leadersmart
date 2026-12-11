@@ -31,13 +31,16 @@ export async function runPlatformAction(
   minRole: PlatformRole,
   rawReason: unknown,
   body: (me: PlatformAdmin, reason: string) => Promise<PlatformActionResult>,
+  opts: { reasonOptional?: boolean } = {},
 ): Promise<PlatformActionResult> {
   const me = await assertPlatformAdmin(minRole);
 
   if (!takePlatformToken(me.userId)) return { ok: false, error: 'error.rate_limited' };
 
   const reason = typeof rawReason === 'string' ? rawReason.trim() : '';
-  if (reason.length < REASON_MIN) return { ok: false, error: 'common.reason_required' };
+  if (!opts.reasonOptional && reason.length < REASON_MIN) {
+    return { ok: false, error: 'common.reason_required' };
+  }
 
   try {
     return await body(me, reason.slice(0, REASON_MAX));

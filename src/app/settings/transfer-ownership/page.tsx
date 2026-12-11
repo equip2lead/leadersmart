@@ -15,17 +15,9 @@ export default async function TransferOwnershipPage() {
   const { user, church } = await requireRole(OWNER_ROLES);
   const lang = user.preferred_language;
 
-  // TODO(before-first-real-user): Set up the support@leadersmart.app mailbox
-  // (Google Workspace / Cloudflare Email Routing / Vercel forwarding). This
-  // address is not yet receiving mail, so the mailto: below currently goes
-  // nowhere. Acceptable only while the platform has no real customers — an
-  // owner who requests an ownership transfer gets silence, not a reply.
-  // See NOTES.md.
-  const supportEmail = 'support@leadersmart.app';
-  const subject = encodeURIComponent(
-    t('owner.transfer.mailto.subject', lang).replace('{church}', church.name),
-  );
-  const mailto = `mailto:${supportEmail}?subject=${subject}`;
+  // There is no support mailbox: the request goes through the public contact
+  // form, which emails the LeaderSmart operator (see /contact).
+  const contactUrl = '/contact';
 
   return (
     <div className="px-4 py-6 sm:px-8 sm:py-8">
@@ -78,15 +70,15 @@ export default async function TransferOwnershipPage() {
         </div>
 
         <div className="card">
-          <a
-            href={mailto}
+          <Link
+            href={contactUrl}
             className="btn-primary inline-flex w-full items-center justify-center gap-2 sm:w-auto"
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
-            {t('owner.transfer.emailButton', lang).replace('{email}', supportEmail)}
-          </a>
+            {t('owner.transfer.emailButton', lang)}
+          </Link>
           <p className="mt-3 text-xs text-muted">
-            {t('owner.transfer.emailHint', lang).replace('{email}', supportEmail)}
+            {t('owner.transfer.emailHint', lang).replace('{church}', church.name)}
           </p>
         </div>
 

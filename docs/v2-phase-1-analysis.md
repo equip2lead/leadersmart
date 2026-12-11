@@ -221,7 +221,7 @@ All 5 support the **on-behalf-of** pattern: an owner or admin_pastor loads the c
 |---|---|---|
 | `/settings` | any signed-in user | Church profile (edit), user profile, change password |
 | `/settings/billing` | Owner | "Coming in Phase 3" stub |
-| `/settings/transfer-ownership` | Owner | Static informational — email `support@leadersmart.app` |
+| `/settings/transfer-ownership` | Owner | Static informational — links to the /contact form |
 | `/settings/danger` | Owner | "Coming in Phase 3" stub |
 
 ### Kids ministry — stub-quality

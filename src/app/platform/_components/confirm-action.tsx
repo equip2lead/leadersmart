@@ -26,6 +26,7 @@ export function ConfirmAction({
   destructive = false,
   run,
   variant = 'button',
+  reasonOptional = false,
 }: {
   lang: AppLanguage;
   label: string;
@@ -37,6 +38,8 @@ export function ConfirmAction({
   destructive?: boolean;
   run: (reason: string) => Promise<ActionResult>;
   variant?: 'button' | 'link';
+  /** Low-risk actions (e.g. marking a message handled) may skip the reason. */
+  reasonOptional?: boolean;
 }) {
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
@@ -66,7 +69,7 @@ export function ConfirmAction({
   }
 
   function confirm() {
-    if (reason.trim().length < 3) {
+    if (!reasonOptional && reason.trim().length < 3) {
       setError(pt('common.reason_required', lang));
       return;
     }
@@ -142,7 +145,7 @@ export function ConfirmAction({
           </div>
 
           <label className="mt-4 block text-sm font-medium text-ink">
-            {pt('common.reason', lang)}
+            {reasonOptional ? pt('common.note', lang) : pt('common.reason', lang)}
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}

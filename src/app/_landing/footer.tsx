@@ -3,6 +3,7 @@ import { Linkedin, Twitter, Youtube, type LucideIcon } from 'lucide-react';
 import { t } from '@/lib/i18n';
 import type { AppLanguage } from '@/lib/types';
 import { Wordmark } from '@/components/wordmark';
+import { ContactButton } from '@/components/contact/contact-dialog';
 
 // Navy footer. The wordmark runs in `light` tone here — white type, but
 // the yellow highlighter bar and period stay yellow, which is what keeps
@@ -17,46 +18,45 @@ export function FullFooter({ lang }: { lang: AppLanguage }) {
     {
       titleKey: 'landing.footer.col.product',
       items: [
-        { href: '#features', labelKey: 'landing.footer.link.features' },
-        { href: '#pricing', labelKey: 'landing.footer.link.pricing' },
+        { href: '/#features', labelKey: 'landing.footer.link.features' },
+        { href: '/#pricing', labelKey: 'landing.footer.link.pricing' },
         { href: '/login', labelKey: 'landing.footer.link.signIn' },
         { href: '/signup', labelKey: 'landing.footer.link.startTrial' },
-        { href: '#coming-soon', labelKey: 'landing.footer.link.whatsNew' },
+        { href: '/#coming-soon', labelKey: 'landing.footer.link.whatsNew' },
       ],
     },
     {
       titleKey: 'landing.footer.col.company',
       items: [
-        { href: '#coming-soon', labelKey: 'landing.footer.link.aboutUs' },
-        { href: '#coming-soon', labelKey: 'landing.footer.link.contactUs' },
-        { href: '#coming-soon', labelKey: 'landing.footer.link.support' },
-        { href: '#coming-soon', labelKey: 'landing.footer.link.blog' },
+        { href: '/#coming-soon', labelKey: 'landing.footer.link.aboutUs' },
+        { href: 'contact', labelKey: 'landing.footer.link.contactSupport' },
+        { href: '/#coming-soon', labelKey: 'landing.footer.link.blog' },
       ],
     },
     {
       titleKey: 'landing.footer.col.legal',
       items: [
-        { href: '#coming-soon', labelKey: 'landing.footer.link.privacy' },
-        { href: '#coming-soon', labelKey: 'landing.footer.link.terms' },
-        { href: '#coming-soon', labelKey: 'landing.footer.link.dpa' },
-        { href: '#coming-soon', labelKey: 'landing.footer.link.security' },
+        { href: '/#coming-soon', labelKey: 'landing.footer.link.privacy' },
+        { href: '/#coming-soon', labelKey: 'landing.footer.link.terms' },
+        { href: '/#coming-soon', labelKey: 'landing.footer.link.dpa' },
+        { href: '/#coming-soon', labelKey: 'landing.footer.link.security' },
       ],
     },
   ];
 
   const socials: Array<{ href: string; labelKey: string; icon: LucideIcon }> = [
     {
-      href: '#coming-soon',
+      href: '/#coming-soon',
       labelKey: 'landing.footer.social.linkedin',
       icon: Linkedin,
     },
     {
-      href: '#coming-soon',
+      href: '/#coming-soon',
       labelKey: 'landing.footer.social.twitter',
       icon: Twitter,
     },
     {
-      href: '#coming-soon',
+      href: '/#coming-soon',
       labelKey: 'landing.footer.social.youtube',
       icon: Youtube,
     },
@@ -96,12 +96,22 @@ export function FullFooter({ lang }: { lang: AppLanguage }) {
               <ul className="mt-4 space-y-2 text-sm">
                 {col.items.map((l) => (
                   <li key={l.labelKey}>
-                    <Link
-                      href={l.href}
-                      className="text-white/60 transition hover:text-white"
-                    >
-                      {t(l.labelKey, lang)}
-                    </Link>
+                    {l.href === 'contact' ? (
+                      // The single contact entry: opens the ContactDialog
+                      // (falls back to /contact without JS).
+                      <ContactButton
+                        lang={lang}
+                        label={t(l.labelKey, lang)}
+                        className="text-white/60 transition hover:text-white"
+                      />
+                    ) : (
+                      <Link
+                        href={l.href}
+                        className="text-white/60 transition hover:text-white"
+                      >
+                        {t(l.labelKey, lang)}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

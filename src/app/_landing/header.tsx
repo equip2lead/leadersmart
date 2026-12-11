@@ -8,6 +8,7 @@ import type { AppLanguage } from '@/lib/types';
 import { LangToggle } from './lang-toggle';
 import { Wordmark } from '@/components/wordmark';
 import { AppIcon } from './app-icon';
+import { ContactDialog } from '@/components/contact/contact-dialog';
 
 // Floating rounded-pill header. Sits ~24px below the viewport top on
 // desktop, so it reads as a UI chip on top of the hero rather than a
@@ -21,6 +22,14 @@ import { AppIcon } from './app-icon';
 export function LandingHeader({ lang }: { lang: AppLanguage }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // One dialog for both triggers, owned here so closing the mobile menu does
+  // not unmount it.
+  const [contactOpen, setContactOpen] = useState(false);
+  const openContact = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    setContactOpen(true);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -34,10 +43,10 @@ export function LandingHeader({ lang }: { lang: AppLanguage }) {
     labelKey: string;
     withChevron?: boolean;
   }> = [
-    { href: '#features', labelKey: 'landing.nav.product', withChevron: true },
-    { href: '#faq', labelKey: 'landing.nav.resources', withChevron: true },
-    { href: '#pricing', labelKey: 'landing.nav.pricing' },
-    { href: '#coming-soon', labelKey: 'landing.nav.download' },
+    { href: '/#features', labelKey: 'landing.nav.product', withChevron: true },
+    { href: '/#faq', labelKey: 'landing.nav.resources', withChevron: true },
+    { href: '/#pricing', labelKey: 'landing.nav.pricing' },
+    { href: '/#coming-soon', labelKey: 'landing.nav.download' },
   ];
 
   return (
@@ -74,6 +83,13 @@ export function LandingHeader({ lang }: { lang: AppLanguage }) {
                 )}
               </Link>
             ))}
+            <a
+              href="/contact"
+              onClick={openContact}
+              className="rounded-full px-3 py-1.5 text-sm font-medium text-[#3D4470] transition hover:bg-[#F9F4E7] hover:text-[#1A1E3F]"
+            >
+              {t('landing.nav.contact', lang)}
+            </a>
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
@@ -121,6 +137,15 @@ export function LandingHeader({ lang }: { lang: AppLanguage }) {
                   </Link>
                 </li>
               ))}
+              <li>
+                <a
+                  href="/contact"
+                  onClick={openContact}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium text-[#3D4470] hover:bg-[#F9F4E7] hover:text-[#1A1E3F]"
+                >
+                  {t('landing.nav.contact', lang)}
+                </a>
+              </li>
             </ul>
             <div className="mt-3 flex items-center justify-between border-t border-[#1A1E3F]/10 pt-3">
               <LangToggle current={lang} />
@@ -141,6 +166,9 @@ export function LandingHeader({ lang }: { lang: AppLanguage }) {
             </div>
           </div>
         )}
+      </div>
+      <div className="pointer-events-auto">
+        <ContactDialog lang={lang} open={contactOpen} onClose={() => setContactOpen(false)} />
       </div>
     </div>
   );
