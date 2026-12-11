@@ -60,6 +60,10 @@ export async function updateSession(request: NextRequest) {
     // The contact form is the only support channel, for visitors and for
     // members who cannot sign in.
     '/contact',
+    // Payment provider webhooks and the Vercel cron authenticate themselves
+    // (Stripe signature / pawaPay re-verification / CRON_SECRET).
+    '/api/webhooks',
+    '/api/cron',
   ];
   const isPublic = publicRoutes.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
