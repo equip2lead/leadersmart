@@ -1,8 +1,11 @@
+import 'server-only';
+
 import { createClient } from '@supabase/supabase-js';
 
 // Server-only admin client using the service role key.
 // NEVER import this file from client components — it would leak the service key
-// into the browser bundle. All callers are inside "use server" actions.
+// into the browser bundle. `server-only` turns such an import into a build
+// error rather than relying on reviewers to catch it.
 
 export function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

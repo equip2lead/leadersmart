@@ -56,9 +56,16 @@ export interface Church {
       Read it through canUseRotation() rather than directly, so the two
       conditions are never checked apart. */
   rotation_enabled: boolean;
+  /** Set only by the platform (service role); a DB trigger refuses changes
+      from tenant sessions. 'suspended' locks every member out via getMe(). */
+  status: ChurchStatus;
+  suspended_at: string | null;
+  suspended_reason: string | null;
   created_at: string;
   updated_at: string;
 }
+
+export type ChurchStatus = 'active' | 'suspended';
 
 export interface Branch {
   id: string;
