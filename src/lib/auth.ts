@@ -40,6 +40,14 @@ export async function getMe(): Promise<Me> {
     redirect('/login?error=no_church');
   }
 
+  // Suspension gate. Every tenant layout, page and server action resolves the
+  // caller through here, so one check locks the whole tenant surface. The
+  // status column is writable only by the platform (service role); a trigger
+  // refuses changes from tenant sessions.
+  if ((church as Church).status === 'suspended') {
+    redirect('/suspended');
+  }
+
   return {
     authUserId: authUser.id,
     authEmail: authUser.email ?? null,

@@ -55,6 +55,8 @@ export async function churchBySlug(slug: string): Promise<SlugLookup> {
   // never will be, so there is nothing to come back for.
   if (row.organization_type !== 'church') return { ok: false, reason: 'not_found' };
   if (!row.rotation_enabled) return { ok: false, reason: 'not_accepting' };
+  // A tenant suspended by the platform takes no new sign-ups.
+  if (row.status === 'suspended') return { ok: false, reason: 'not_accepting' };
 
   return { ok: true, church: row, churchId: row.id };
 }

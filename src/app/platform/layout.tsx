@@ -4,6 +4,7 @@ import { hasTenant, platformLang } from '@/lib/platform/queries';
 import { pfill, pt } from '@/lib/platform/i18n';
 import { LangToggle } from '@/app/_landing/lang-toggle';
 import { PlatformSidebar } from './_components/sidebar';
+import { ToastHost } from './_components/toast-host';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,6 +40,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
           </div>
         </header>
         <main className="flex-1 overflow-x-hidden px-4 py-6 sm:px-8">{children}</main>
+        <ToastHost />
       </div>
     </div>
   );

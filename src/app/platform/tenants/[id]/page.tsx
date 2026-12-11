@@ -7,6 +7,7 @@ import { pdate, pfill, pt } from '@/lib/platform/i18n';
 import { countryName } from '@/lib/platform/format';
 import { t } from '@/lib/i18n';
 import { Section, StatusBadge, Table, TypeBadge, td } from '../../_components/ui';
+import { TenantActions } from './_actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -102,7 +103,15 @@ export default async function PlatformTenantPage({ params }: { params: Promise<{
 
         <Section title={pt('tenant.actions', lang)}>
           <p className="text-xs text-muted">{pt('tenant.actions.note', lang)}</p>
-          {/* platform:tenant-actions */}
+          {/* Support admins get no buttons at all; the actions refuse them too. */}
+          {me.role === 'owner' && (
+            <TenantActions
+              lang={lang}
+              tenantId={tenant.id}
+              name={tenant.name}
+              suspended={tenant.status === 'suspended'}
+            />
+          )}
         </Section>
       </div>
 

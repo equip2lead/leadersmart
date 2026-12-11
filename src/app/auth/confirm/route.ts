@@ -41,7 +41,17 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     failure = error?.message ?? null;
   } else {
-    return NextResponse.redirect(`${origin}/login?error=missing_confirmation_params`);
+    // Neither shape in the query string. The third shape is an implicit-flow
+    // link (a password reset sent by LeaderSmart staff from /platform, where
+    // no browser holds a PKCE verifier): the session arrives in the URL
+    // fragment, which a server never sees. Browsers carry the fragment across
+    // a redirect, so /auth/recovery can read it client-side; with no fragment
+    // it sends the visitor to the same missing_confirmation_params error as
+    // before.
+    const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
+    return NextResponse.redirect(
+      `${origin}/auth/recovery?next=${encodeURIComponent(safeNext)}`,
+    );
   }
 
   if (failure) {
